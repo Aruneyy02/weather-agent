@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # AI Weather Agent Web Application
 
 A Flask web dashboard for the existing terminal AI Weather Agent. It uses the same `agent.py` functions and SQLite database for Open-Meteo weather, Groq AI, SMTP/IMAP email, BeautifulSoup4 scraping, and APScheduler.
@@ -82,3 +83,6 @@ External calls are mocked in tests; automated tests do not send real email.
 - **Existing terminal:** `python agent.py` remains usable and shares the same database.
 
 The existing `wttr.in` BeautifulSoup scrape remains in `agent.py`. The application primarily uses Open-Meteo and displays a clear weather API error if unavailable; it does not fabricate values.
+=======
+# weather-agent
+>>>>>>> cef2c382c1a7468007d1ee927ae7503f74010f4f
