@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}AI Chat - Weather Agent{% endblock %}
+{% block heading %}AI Weather Chat{% endblock %}
+{% block content %}
+<div class="page-container chat-layout" data-page="chat">
+  <section class="chat-panel">
+    <div class="chat-header"><div><strong>Weather Assistant</strong><small>Uses current Open-Meteo data</small></div><span class="online"><i class="bi bi-circle-fill"></i> Online</span></div>
+    <div id="chatMessages" class="chat-messages"><div class="message bot">Ask me about today's weather, tomorrow, rain, travel, or another city.</div></div>
+    <form id="chatForm" class="chat-input"><input id="chatInput" placeholder="Ask about the weather..." maxlength="500"><button class="btn btn-primary"><i class="bi bi-send"></i></button></form>
+  </section>
+  <aside class="suggestions"><h5>Try asking</h5><button>What is today's weather?</button><button>What is tomorrow's weather?</button><button>Will it rain today?</button><button>Is it a good day to travel?</button><button>What is the temperature in Chennai?</button></aside>
+</div>
+{% endblock %}

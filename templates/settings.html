@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Settings - Weather Agent{% endblock %}
+{% block heading %}Settings & Automation{% endblock %}
+{% block content %}
+<div class="page-container" data-page="settings">
+  <div class="row g-4">
+    <section class="col-lg-5"><div class="panel">
+      <h4>Default location</h4><p class="text-muted">Save a city in the existing SQLite settings table.</p>
+      <form id="locationForm"><input id="settingsCity" class="form-control mb-3" placeholder="City name"><button class="btn btn-primary">Save location</button></form>
+      <div id="locationAlert" class="alert mt-3 d-none"></div>
+    </div></section>
+    <section class="col-lg-7"><div class="panel">
+      <div class="d-flex justify-content-between align-items-center"><div><h4>Scheduled tasks</h4><small id="schedulerStatus" class="text-muted"></small></div><button id="refreshSchedules" class="btn btn-outline-primary btn-sm">Refresh</button></div>
+      <div class="table-responsive mt-3"><table class="table align-middle"><thead><tr><th>ID</th><th>Schedule</th><th>Recipient</th><th>Next run</th><th>Status</th></tr></thead><tbody id="scheduleRows"></tbody></table></div>
+    </div></section>
+  </div>
+</div>
+{% endblock %}

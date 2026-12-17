@@ -190,7 +190,8 @@ def fetch_open_meteo(lat: float, lon: float, day: str = "today") -> dict[str, An
             "timezone": "Asia/Kolkata",
             "forecast_days": 2,
             "current": "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m",
-            "daily": "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,precipitation_probability_max,uv_index_max,wind_speed_10m_max",
+            "daily": "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,precipitation_probability_max,uv_index_max,wind_speed_10m_max,sunrise,sunset",
+            "hourly": "temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,uv_index,wind_speed_10m,visibility",
         },
         timeout=20,
     )
@@ -199,6 +200,23 @@ def fetch_open_meteo(lat: float, lon: float, day: str = "today") -> dict[str, An
     daily = data["daily"]
     current = data.get("current", {})
     code = int(daily["weather_code"][idx])
+    hourly = data.get("hourly", {})
+    target_date = daily["time"][idx]
+    hourly_rows = []
+    if hourly:
+        for i, timestamp in enumerate(hourly.get("time", [])):
+            if str(timestamp).startswith(target_date):
+                hourly_rows.append({
+                    "time": timestamp,
+                    "temperature": hourly.get("temperature_2m", [])[i] if i < len(hourly.get("temperature_2m", [])) else None,
+                    "feels_like": hourly.get("apparent_temperature", [])[i] if i < len(hourly.get("apparent_temperature", [])) else None,
+                    "rain_probability": hourly.get("precipitation_probability", [])[i] if i < len(hourly.get("precipitation_probability", [])) else None,
+                    "rainfall": hourly.get("precipitation", [])[i] if i < len(hourly.get("precipitation", [])) else None,
+                    "weather_code": hourly.get("weather_code", [])[i] if i < len(hourly.get("weather_code", [])) else None,
+                    "uv_index": hourly.get("uv_index", [])[i] if i < len(hourly.get("uv_index", [])) else None,
+                    "wind_speed": hourly.get("wind_speed_10m", [])[i] if i < len(hourly.get("wind_speed_10m", [])) else None,
+                    "visibility": hourly.get("visibility", [])[i] if i < len(hourly.get("visibility", [])) else None,
+                })
     return {
         "date": daily["time"][idx],
         "condition": WMO_CODES.get(code, f"Weather code {code}"),
@@ -210,8 +228,14 @@ def fetch_open_meteo(lat: float, lon: float, day: str = "today") -> dict[str, An
         "uv_max": daily["uv_index_max"][idx],
         "wind_max": daily["wind_speed_10m_max"][idx],
         "current_temp": current.get("temperature_2m"),
+        "current_feels": current.get("apparent_temperature"),
         "current_humidity": current.get("relative_humidity_2m"),
         "current_wind": current.get("wind_speed_10m"),
+        "current_rain": current.get("precipitation"),
+        "current_code": current.get("weather_code"),
+        "sunrise": daily.get("sunrise", [None, None])[idx],
+        "sunset": daily.get("sunset", [None, None])[idx],
+        "hourly": hourly_rows,
     }
 
 
@@ -393,6 +417,34 @@ def groq_parse_instruction(user_text: str, saved_loc: dict[str, Any] | None) -> 
     return json.loads(content)
 
 
+def groq_weather_chat(question: str, weather_context: dict[str, Any]) -> str:
+    """Answer a weather question using supplied real weather data; never invent values."""
+    api_key = os.getenv("GROQ_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY is not set.")
+
+    system_prompt = (
+        "You are a helpful weather assistant. Answer ONLY using the supplied JSON weather data. "
+        "If the data does not contain a requested value, say it is unavailable. "
+        "Do not invent values or claim live/current details beyond the data."
+    )
+    resp = requests.post(
+        GROQ_API_URL,
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        json={
+            "model": DEFAULT_GROQ_MODEL,
+            "temperature": 0.2,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": f"Question: {question}\nActual weather data JSON:\n{json.dumps(weather_context, ensure_ascii=False)}"},
+            ],
+        },
+        timeout=20,
+    )
+    resp.raise_for_status()
+    return resp.json()["choices"][0]["message"]["content"].strip()
+
+
 def validate_intent(intent: dict[str, Any]) -> tuple[bool, str]:
     valid_actions = {
         "get_weather", "email_weather", "schedule_once", "schedule_daily",
@@ -435,7 +487,7 @@ def validate_intent(intent: dict[str, Any]) -> tuple[bool, str]:
 # Email (SMTP + IMAP with TLS, Auth Allowlist, Dedup, Loop Prevention)
 # ---------------------------------------------------------------------------
 
-def send_email(to_addr: str, subject: str, body: str) -> None:
+def send_email(to_addr: str, subject: str, body: str, html_body: str | None = None) -> None:
     smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
     smtp_port = int(os.getenv("SMTP_PORT", "587").strip())
     sender = os.getenv("EMAIL_ADDRESS", "").strip()
@@ -454,6 +506,8 @@ def send_email(to_addr: str, subject: str, body: str) -> None:
     msg["X-Weather-Agent"] = "auto-reply"
     msg["Auto-Submitted"] = "auto-replied"
     msg.set_content(body)
+    if html_body:
+        msg.add_alternative(html_body, subtype="html")
 
     ctx = ssl.create_default_context()
     if smtp_port == 465:

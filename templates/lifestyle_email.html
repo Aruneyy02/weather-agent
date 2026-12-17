@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+<body style="margin:0;background:#f3f6fa;font-family:Arial,sans-serif;color:#172033">
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">
+<table width="680" cellpadding="0" cellspacing="0" style="background:white;border-radius:12px;padding:28px">
+<tr><td><h1 style="color:#2563eb">Your Daily Weather, Clothing &amp; Outdoor Activity Report</h1><p>{{ location.city }} · {{ weather.date }}</p></td></tr>
+<tr><td><h2>1. Today's Weather Summary</h2><p>{{ weather.condition }} · {{ weather.current_temp }}°C, feels like {{ weather.current_feels }}°C</p><p>Low/high: {{ weather.temp_min }}°C / {{ weather.temp_max }}°C · Humidity: {{ weather.current_humidity }}% · Wind: {{ weather.current_wind }} km/h</p><p>Rain: {{ weather.rain_prob }}% ({{ weather.rain_mm }} mm) · UV: {{ weather.uv_max }} · Sunrise: {{ weather.sunrise }} · Sunset: {{ weather.sunset }}</p></td></tr>
+<tr><td><h2>2. Weather Precautions</h2><ul>{% for item in precautions %}<li>{{ item }}</li>{% endfor %}</ul></td></tr>
+<tr><td><h2>3. What to Wear Today</h2><ul>{% for item in clothing %}<li>{{ item }}</li>{% endfor %}</ul></td></tr>
+<tr><td><h2>4. Walking Recommendation</h2><p><strong>{{ walking.status }}</strong> · {{ walking.time }} · {{ walking.duration }}</p><p>{{ walking.safety }}</p></td></tr>
+<tr><td><h2>5. Cycling Recommendation</h2><p><strong>{{ cycling.status }}</strong> · {{ cycling.time }} · {{ cycling.duration }}</p><p>{{ cycling.safety }}</p></td></tr>
+<tr><td><h2>6. Best Time for Outdoor Activities</h2>{% if outdoor.available %}<p>Walking: {{ outdoor.walking }} · Cycling: {{ outdoor.cycling }}</p><p>Times to avoid: {{ outdoor.avoid|join(', ') }}</p>{% else %}<p>{{ outdoor.message }}</p>{% endif %}</td></tr>
+<tr><td><h2>7. Safety Tips</h2><p>Check changing conditions, carry water, follow local alerts, and stop outdoor activity if conditions become unsafe.</p></td></tr>
+<tr><td><h2>8. Tomorrow's Weather Preview</h2><p>{{ tomorrow.condition }} · {{ tomorrow.temp_min }}°C / {{ tomorrow.temp_max }}°C · Rain {{ tomorrow.rain_prob }}% ({{ tomorrow.rain_mm }} mm)</p></td></tr>
+</table></td></tr></table>
+</body></html>

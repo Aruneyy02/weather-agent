@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Weather Agent{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-container" data-page="dashboard">
+  <section class="search-row">
+    <form id="citySearch" class="city-search">
+      <i class="bi bi-search"></i><input id="cityInput" aria-label="City" placeholder="Search city...">
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+  </section>
+  <div id="loading" class="loading d-none"><span class="spinner-border spinner-border-sm"></span> Loading weather...</div>
+  <div id="error" class="alert alert-danger d-none"></div>
+  <section id="weatherContent" class="d-none">
+    <div class="location-heading"><div><small>Current location</small><h2 id="locationName"></h2></div><span id="updated"></span></div>
+    <div class="weather-grid">
+      <article class="hero-card">
+        <div><span id="condition" class="condition"></span><h3 id="temperature"></h3><p id="feels"></p></div>
+        <i class="bi bi-cloud-sun weather-icon"></i>
+      </article>
+      <article class="metric-card"><i class="bi bi-droplet"></i><div><small>Humidity</small><strong id="humidity"></strong></div></article>
+      <article class="metric-card"><i class="bi bi-wind"></i><div><small>Wind</small><strong id="wind"></strong></div></article>
+      <article class="metric-card"><i class="bi bi-cloud-rain"></i><div><small>Rainfall</small><strong id="rain"></strong></div></article>
+    </div>
+    <h4 class="section-title">Forecast</h4>
+    <div class="forecast-grid">
+      <article class="forecast-card"><span>Today</span><i class="bi bi-sun"></i><h5 id="todayCondition"></h5><strong id="todayTemp"></strong><small id="todayRain"></small></article>
+      <article class="forecast-card"><span>Tomorrow</span><i class="bi bi-cloud-sun"></i><h5 id="tomorrowCondition"></h5><strong id="tomorrowTemp"></strong><small id="tomorrowRain"></small></article>
+    </div>
+  </section>
+</div>
+{% endblock %}

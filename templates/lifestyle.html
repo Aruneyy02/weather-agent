@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Daily Lifestyle Advisor{% endblock %}
+{% block heading %}Daily Lifestyle Advisor{% endblock %}
+{% block content %}
+<div class="page-container" data-page="lifestyle">
+  <div class="advisor-actions mb-4">
+    <button id="generateAdvice" class="btn btn-primary"><i class="bi bi-stars"></i> Generate Today's Advice</button>
+    <button id="sendLifestyleEmail" class="btn btn-outline-primary"><i class="bi bi-envelope"></i> Send Daily Email</button>
+    <button id="refreshLifestyle" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise"></i> Refresh Weather</button>
+  </div>
+  <div id="lifestyleLoading" class="loading d-none"><span class="spinner-border spinner-border-sm"></span> Loading advice...</div>
+  <div id="lifestyleError" class="alert alert-danger d-none"></div>
+  <div id="lifestyleContent" class="d-none">
+    <div class="location-heading"><div><small>Location</small><h2 id="lifestyleLocation"></h2></div><span id="lifestyleUpdated"></span></div>
+    <div class="advisor-grid">
+      <article class="advisor-card weather-summary"><h5>Weather Summary</h5><strong id="advisorTemperature"></strong><p id="advisorCondition"></p><small id="advisorDetails"></small></article>
+      <article class="advisor-card"><h5>What to Wear</h5><ul id="advisorClothing"></ul></article>
+      <article class="advisor-card"><h5>Walking Advisor</h5><span id="walkingStatus" class="status-badge"></span><p id="walkingDetails"></p></article>
+      <article class="advisor-card"><h5>Cycling Advisor</h5><span id="cyclingStatus" class="status-badge"></span><p id="cyclingDetails"></p></article>
+      <article class="advisor-card"><h5>Best Outdoor Time</h5><p id="outdoorTime"></p></article>
+      <article class="advisor-card"><h5>Weather Precautions</h5><ul id="advisorPrecautions"></ul></article>
+    </div>
+  </div>
+</div>
+{% endblock %}

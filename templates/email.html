@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Email Automation - Weather Agent{% endblock %}
+{% block heading %}Email Automation{% endblock %}
+{% block content %}
+<div class="page-container" data-page="email">
+  <div class="row g-4">
+    <section class="col-lg-7"><div class="panel">
+      <h4>Send weather report</h4><p class="text-muted">Reports can only be sent to configured authorized recipients.</p>
+      <label class="form-label">Authorized recipient</label><select id="emailRecipient" class="form-select mb-3"></select>
+      <label class="form-label">Report day</label><select id="emailDay" class="form-select mb-3"><option value="today">Today</option><option value="tomorrow">Tomorrow</option></select>
+      <button id="sendEmail" class="btn btn-primary"><i class="bi bi-send"></i> Send report</button>
+      <div id="emailAlert" class="alert mt-3 d-none"></div>
+    </div></section>
+    <section class="col-lg-5"><div class="panel">
+      <h4>Authorized recipient</h4><div class="authorized-email" id="authorizedEmail">Loading...</div>
+    </div></section>
+  </div>
+  <section class="panel mt-4"><h4>Sending history</h4><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Recipient</th><th>Day</th><th>Status</th><th>Time</th></tr></thead><tbody id="emailHistory"></tbody></table></div></section>
+</div>
+{% endblock %}
